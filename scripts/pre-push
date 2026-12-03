@@ -2,7 +2,7 @@
 # pre-push hook: blocks history-rewriting pushes to branches whose open PR
 # already has reviews. Bypass deliberately with: git push --no-verify
 
-UPSTREAM_REPO="TogetherJava/TJ-Bot"
+UPSTREAM_REPO="Together-Java/TJ-Bot"
 ZERO_OID="0000000000000000000000000000000000000000"
 
 log() {
