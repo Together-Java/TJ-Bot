@@ -26,11 +26,9 @@
                             </button>
                             <div class="dropdown-content">
                                 <a th:if="${#authorization.expression('hasAnyRole(''ROLE_MODERATOR'', ''ROLE_ADMIN'')')}"
-                                   th:href="@{/admin/dashboard}">
-                                    <i class="fas fa-user-shield"></i> Admin Panel</a>
-                                <a th:href="@{/acp/database}">
-                                    <i class="fas fa-database"></i> TJ-Bot Database</a>
-
+                                   th:href="@{/acp/database}">
+                                    <i class="fas fa-database"></i> Admin Dashboard
+                                </a>
                                 <div class="dropdown-divider"></div>
                                 <form th:action="@{/logout}" method="post">
                                     <button type="submit" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</button>

@@ -2,6 +2,7 @@ package dev.midnightcoder.dashboard.insights;
 
 import dev.midnightcoder.dashboard.insights.dto.DashboardOverview;
 import dev.midnightcoder.dashboard.insights.dto.DatabaseOverview;
+import dev.midnightcoder.dashboard.insights.dto.TableDetail;
 
 /**
  * Service providing read-only insights into the bot's own SQLite database, used to give both normal
@@ -27,5 +28,14 @@ public interface IInsightsService {
      * @return the overview
      */
     DatabaseOverview getDatabaseOverview();
+
+    /**
+     * Provides a detailed, read-only view of a single table inside the bot's database, including
+     * its column names and current rows.
+     *
+     * @param tableName the name of the table to look up
+     * @return the detail of the requested table
+     */
+    TableDetail getTableDetail(String tableName);
 
 }

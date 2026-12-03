@@ -39,25 +39,17 @@
                 Database file: <code th:text="${overview.databaseFilePath()}">database.db</code>
             </p>
 
-            <table class="database-tables">
-                <thead>
-                    <tr>
-                        <th>Table</th>
-                        <th>Columns</th>
-                        <th>Rows</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:each="table : ${overview.tables()}">
-                        <td th:text="${table.name()}">table_name</td>
-                        <td th:text="${table.columnCount()}">0</td>
-                        <td th:text="${table.rowCount()}">0</td>
-                    </tr>
-                    <tr th:if="${overview.tables().isEmpty()}">
-                        <td colspan="3">No tables found.</td>
-                    </tr>
-                </tbody>
-            </table>
+            <div class="database-table-cards">
+                <a class="table-card" th:each="table : ${overview.tables()}"
+                   th:href="@{/acp/database/{name}(name=${table.name()})}">
+                    <h2 th:text="${table.name()}">table_name</h2>
+                    <div class="table-card-stats">
+                        <span><strong th:text="${table.columnCount()}">0</strong> columns</span>
+                        <span><strong th:text="${table.rowCount()}">0</strong> rows</span>
+                    </div>
+                </a>
+                <p th:if="${overview.tables().isEmpty()}">No tables found.</p>
+            </div>
         </section>
     </div>
 
