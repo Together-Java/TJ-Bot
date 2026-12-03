@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
+      th:replace="~{layout/main :: html(
+                        title=~{::title},
+                        links=~{::links},
+                        content=~{::content},
+                        scripts=~{::scripts}
+                    )}">
+<head>
+    <title>Midnight Coder | Admin</title>
+    <th:block th:fragment="links">
+        <link rel="stylesheet" th:href="@{/css/admin/dashboard.css}">
+    </th:block>
+</head>
+<body>
+    <div th:fragment="content">
+        <section class="admin-overview">
+            <h1>Staff Dashboard</h1>
+            <p>A general heads up on the platform, reserved for moderators and admins.</p>
+
+            <div class="admin-stats">
+                <div class="stat-card">
+                    <span class="stat-value" th:text="${totalUsers}">0</span>
+                    <span class="stat-label">Registered Users</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" th:text="${overview.totalTags()}">0</span>
+                    <span class="stat-label">Total Tags</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" th:text="${overview.questionsAsked()}">0</span>
+                    <span class="stat-label">Questions Asked</span>
+                </div>
+            </div>
+
+            <div class="admin-links">
+                <a th:href="@{/acp/database}"><i class="fas fa-database"></i> TJ-Bot Database</a>
+            </div>
+        </section>
+    </div>
+
+    <th:block th:fragment="scripts">
+    </th:block>
+</body>
+</html>

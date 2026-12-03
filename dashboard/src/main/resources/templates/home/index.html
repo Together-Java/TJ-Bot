@@ -11,6 +11,7 @@
     <title>Midnight Coder | Home</title>
     <th:block th:fragment="links">
         <link rel="stylesheet" th:href="@{/css/home/home.css}">
+        <link rel="stylesheet" th:href="@{/css/insights/database.css}">
     </th:block>
 </head>
 <body>
@@ -26,38 +27,22 @@
         </div>
 
         <section class="hero">
-            <div class="hero-content">
-                <h1>Chill in the <span>Igloo</span></h1>
-                <p>Every Midnight Coder has their own igloo. Grab your laptop, find your spot, and start building in the coolest community around.</p>
-            </div>
-            <div class="hero-image">
-                <div class="scene-container">
-                    <img th:src="@{/img/TMC.png}" alt="The Midnight Coder" class="tmc-mascot">
-                    <div class="aurora-illustration"></div>
-                    <div class="igloo">
-                        <div class="igloo-door"></div>
-                    </div>
-                </div>
-            </div>
+
         </section>
 
-        <section class="midnight-manifesto">
-            <div class="manifesto-content">
-                <h2>Who the Midnight Coders are?</h2>
-                <p>
-                    A Midnight Coder is someone with a full life and an unfinished itch to build.
-                    When the world finally quiets down, we retreat to our corner of the house,
-                    pour a fresh cup of coffee, and open the laptop inside our igloo.
-                </p>
-                <p>
-                    This is where curiosity takes over. We write code we don’t fully understand yet—
-                    but we understand why we’re writing it. It compiles. It ships.
-                    It becomes experience.
-                </p>
-                <p class="manifesto-highlight">
-                    Midnight Coder is a living portfolio. One link you can hand to a recruiter
-                    that shows your projects, your growth, and your consistency.
-                </p>
+        <section class="database-overview">
+            <h1>Heads Up</h1>
+            <p>A quick look at what's going on with the TJ-Bot community right now.</p>
+
+            <div class="database-stats">
+                <div class="stat-card">
+                    <span class="stat-value" th:text="${overview.totalTags()}">0</span>
+                    <span class="stat-label">Total Tags</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" th:text="${overview.questionsAsked()}">0</span>
+                    <span class="stat-label">Questions Asked</span>
+                </div>
             </div>
         </section>
     </div>
