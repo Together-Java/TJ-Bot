@@ -4,8 +4,7 @@ import dev.midnightcoder.dashboard.insights.IInsightsService;
 import dev.midnightcoder.dashboard.insights.dto.DashboardOverview;
 import dev.midnightcoder.dashboard.insights.dto.DatabaseOverview;
 import dev.midnightcoder.dashboard.insights.dto.TableOverview;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -28,9 +27,9 @@ import java.util.List;
  * @social Discord: Glabay
  * @since 2026-12-03
  */
+@Slf4j
 @Service
 class InsightsService implements IInsightsService {
-    private static final Logger logger = LoggerFactory.getLogger(InsightsService.class);
 
     private final String databasePath;
 
@@ -56,7 +55,7 @@ class InsightsService implements IInsightsService {
                 tables.add(new TableOverview(tableName, columnCount, rowCount));
             }
         } catch (SQLException e) {
-            logger.warn("Unable to read insights from the bot's database", e);
+            log.warn("Unable to read insights from the bot's database", e);
         }
 
         long totalRowCount = tables.stream().mapToLong(TableOverview::rowCount).sum();
@@ -68,7 +67,7 @@ class InsightsService implements IInsightsService {
         try (Connection connection = openConnection()) {
             return countRows(connection, tableName);
         } catch (SQLException e) {
-            logger.warn("Unable to count rows of table '{}'", tableName, e);
+            log.warn("Unable to count rows of table '{}'", tableName, e);
             return 0L;
         }
     }
