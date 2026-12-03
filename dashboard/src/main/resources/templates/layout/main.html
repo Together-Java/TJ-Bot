@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      lang="en"
+      th:fragment="html(title, links, content, scripts)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="author" content="Mike Glabay">
+    <meta name="robots" content="index, follow">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta property="og:title" content="Midnight Coder">
+    <meta property="og:image" content="https://midnightcoder.dev/img/TMC.png">
+    <meta property="og:url" content="https://midnightcoder.dev/">
+    <meta property="og:type" content="website">
+
+    <title th:replace="${title}">Midnight Coder</title>
+
+    <link rel="canonical" href="https://midnightcoder.dev/">
+    <link rel="icon" type="image/png" th:href="@{/img/TMC.png}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/fragments/header.css}">
+    <link rel="stylesheet" th:href="@{/css/fragments/footer.css}">
+
+    <th:block th:if="${links != null}" th:replace="${links}">
+        <!-- Dynamic links from pages -->
+    </th:block>
+</head>
+<body>
+    <div class="aurora-glow"></div>
+    
+    <header th:replace="~{fragments/header :: header}"></header>
+
+    <main th:insert="${content}">
+        <!-- Page content goes here -->
+    </main>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+
+    <script th:src="@{/js/main.js}"></script>
+    <script th:src="@{/js/notification.js}"></script>
+    <th:block th:if="${scripts != null}" th:insert="${scripts}" />
+</body>
+</html>

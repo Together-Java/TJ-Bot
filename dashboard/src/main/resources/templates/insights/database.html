@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
+      th:replace="~{layout/main :: html(
+                        title=~{::title},
+                        links=~{::links},
+                        content=~{::content},
+                        scripts=~{::scripts}
+                    )}">
+<head>
+    <title>Midnight Coder | Database</title>
+    <th:block th:fragment="links">
+        <link rel="stylesheet" th:href="@{/css/insights/database.css}">
+    </th:block>
+</head>
+<body>
+    <div th:fragment="content">
+        <section class="database-overview">
+            <h1>TJ-Bot Database</h1>
+            <p>A quick heads up on what is currently living inside the bot's database.</p>
+
+            <div class="database-stats">
+                <div class="stat-card">
+                    <span class="stat-value" th:text="${overview.tableCount()}">0</span>
+                    <span class="stat-label">Tables</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" th:text="${overview.totalRowCount()}">0</span>
+                    <span class="stat-label">Total Rows</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value"
+                          th:text="${overview.databaseFileSizeBytes() >= 0 ? #numbers.formatDecimal(overview.databaseFileSizeBytes() / 1024.0, 1, 2) + ' KB' : 'unknown'}">0 KB</span>
+                    <span class="stat-label">File Size</span>
+                </div>
+            </div>
+
+            <p class="database-path">
+                Database file: <code th:text="${overview.databaseFilePath()}">database.db</code>
+            </p>
+
+            <table class="database-tables">
+                <thead>
+                    <tr>
+                        <th>Table</th>
+                        <th>Columns</th>
+                        <th>Rows</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="table : ${overview.tables()}">
+                        <td th:text="${table.name()}">table_name</td>
+                        <td th:text="${table.columnCount()}">0</td>
+                        <td th:text="${table.rowCount()}">0</td>
+                    </tr>
+                    <tr th:if="${overview.tables().isEmpty()}">
+                        <td colspan="3">No tables found.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </div>
+
+    <th:block th:fragment="scripts">
+    </th:block>
+</body>
+</html>

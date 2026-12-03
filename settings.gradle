@@ -6,5 +6,6 @@ rootProject.name = 'TJ-Bot'
 
 include 'application'
 include 'database'
+include 'dashboard'
 include 'formatter'
 include 'utils'
