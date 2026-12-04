@@ -63,4 +63,3 @@ else
   log "Check finished: push blocked."
 fi
 exit "$status"
-
