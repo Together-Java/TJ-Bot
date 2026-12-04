@@ -54,6 +54,73 @@
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
+.database-table-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin: 1.5rem 0;
+}
+
+.database-button {
+    display: inline-block;
+    border: 0;
+    border-radius: 0.4rem;
+    padding: 0.65rem 1rem;
+    background: rgba(157, 80, 187, 0.85);
+    color: var(--text-color);
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.database-button:hover {
+    background: rgba(157, 80, 187, 1);
+}
+
+.database-row-edit {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    color: var(--text-color);
+    font-size: 1.2rem;
+    text-decoration: none;
+}
+
+.database-form {
+    display: grid;
+    gap: 0.75rem;
+    max-width: 720px;
+}
+
+.database-form input,
+.database-form textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 0.4rem;
+    padding: 0.7rem;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-color);
+    font: inherit;
+}
+
+.database-form input[readonly] {
+    opacity: 0.7;
+}
+
+.database-form button {
+    justify-self: start;
+}
+
+.database-error {
+    color: #ff8e8e;
+}
+
+.database-success {
+    margin: 0 auto 0 0;
+    color: #8ee6a5;
+}
+
 .database-table-cards {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
