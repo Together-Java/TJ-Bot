@@ -13,8 +13,8 @@ log() {
 # </dev/null so github can't swallow the ref lines we're reading from stdin.
 count_reviewed_prs() {
   gh pr list --repo "$UPSTREAM_REPO" --head "$1" --state open \
-    --json reviews --jq '[.[] | select(.reviews | length > 0)] | length' \
-    </dev/null 2>/dev/null
+    --json reviews,headRepositoryOwner \
+    --jq --arg owner "$owner" '[.[] | select(.headRepositoryOwner.login == $owner and (.reviews | length > 0))] | length'
 }
 
 # Returns 0 if the ref may be pushed, 1 if it must be blocked.
@@ -26,6 +26,8 @@ check_ref() {
   case "$remote_ref" in refs/heads/*) ;; *) return 0 ;; esac
   [ "$local_oid" = "$ZERO_OID" ] && return 0
   [ "$remote_oid" = "$ZERO_OID" ] && return 0
+  # exit 0 = fast-forward. Any other code (1 = diverged, 128 = e.g. remote-commit not fetched locally)
+  # intentionally falls through to the PR check
   git merge-base --is-ancestor "$remote_oid" "$local_oid" 2>/dev/null && return 0
 
   branch=${remote_ref#refs/heads/}
@@ -42,8 +44,10 @@ check_ref() {
   fi
 
   if [ "${reviewed:-0}" -gt 0 ]; then
-    log "BLOCKED: '$branch' has an open PR with reviews and this push rewrites history."
-    log "Push a fixup commit instead, or bypass with --no-verify."
+    log "BLOCKED: '$branch' has an open PR with existing reviews."
+    log "Rewriting history can make review comments outdated and make it harder for reviewers, and you to track changes."
+    log "Consider pushing an additional commit instead."
+    log "To intentionally bypass this check, use git push --no-verify"
     return 1
   fi
 
