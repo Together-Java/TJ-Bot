@@ -6,8 +6,6 @@ import dev.midnightcoder.dashboard.insights.dto.TableDetail;
 import dev.midnightcoder.dashboard.insights.dto.TagEntry;
 
 /**
- * Service providing insights into the bot's own SQLite database and managing dashboard tags.
- *
  * @author Glabay | Glabay-Studios
  * @project Midnight-Coder
  * @social Discord: Glabay

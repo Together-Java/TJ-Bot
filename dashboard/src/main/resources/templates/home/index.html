@@ -43,6 +43,18 @@
                     <span class="stat-value" th:text="${overview.questionsAsked()}">0</span>
                     <span class="stat-label">Questions Asked</span>
                 </div>
+                <div class="stat-card">
+                    <span class="stat-value" th:text="${overview.bookmarks()}">0</span>
+                    <span class="stat-label">Bookmarks</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" th:text="${overview.metricEvents()}">0</span>
+                    <span class="stat-label">Metric Events</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" th:text="${overview.pendingReminders()}">0</span>
+                    <span class="stat-label">Pending Reminders</span>
+                </div>
             </div>
         </section>
     </div>

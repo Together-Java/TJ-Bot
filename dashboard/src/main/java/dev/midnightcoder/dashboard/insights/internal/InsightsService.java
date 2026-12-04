@@ -22,10 +22,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Reads insights and manages tags directly in the bot's own SQLite database file, defined by
- * {@code tjbot.database.path}. Connections are opened on demand and closed right away, this is not
- * meant to be used for anything performance critical.
- *
  * @author Glabay | Glabay-Studios
  * @project Midnight-Coder
  * @social Discord: Glabay
@@ -52,7 +48,10 @@ class InsightsService implements IInsightsService {
     public DashboardOverview getDashboardOverview() {
         long totalTags = countRows("tags");
         long questionsAsked = countRows("help_threads");
-        return new DashboardOverview(totalTags, questionsAsked);
+        long bookmarks = countRows("bookmarks");
+        long metricEvents = countRows("metric_events");
+        long pendingReminders = countRows("pending_reminders");
+        return new DashboardOverview(totalTags, bookmarks, questionsAsked, metricEvents, pendingReminders);
     }
 
     @Override
