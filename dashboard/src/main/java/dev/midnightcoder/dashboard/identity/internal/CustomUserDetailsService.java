@@ -7,6 +7,7 @@ import dev.midnightcoder.dashboard.identity.IUserRoleService;
 import dev.midnightcoder.dashboard.identity.dto.ActivityStatus;
 import dev.midnightcoder.dashboard.identity.dto.LoginRequest;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.entities.Role;
 import org.jspecify.annotations.NullMarked;
@@ -28,6 +29,7 @@ import java.util.List;
  * @social Discord: Glabay
  * @since 2026-03-23
  */
+@Slf4j
 @Service
 @NullMarked
 @RequiredArgsConstructor
@@ -101,15 +103,28 @@ class CustomUserDetailsService implements ICustomUserDetailsService {
     }
 
     private boolean userHasRole(long userId, String roleName) {
-        return getRolesForUser(userId).stream()
-            .anyMatch(role -> role.getName().equals(roleName));
+        try {
+            return getRolesForUser(userId).stream()
+                .anyMatch(role -> role.getName().equals(roleName));
+        } catch (ResourceNotFoundException e) {
+            log.warn("User has no roles: {}", userId);
+            return false;
+        }
     }
 
     @CachePut(value = "roles", key = "#userId")
-    public List<Role> getRolesForUser(long userId) {
-        var tjGuildId = jda.getGuildsByName("Together Java", true)
-            .getFirst()
-            .getId();
+    public List<Role> getRolesForUser(long userId) throws ResourceNotFoundException {
+        final String GUILD_NAME = "Together Java";
+        var guildList = jda.getGuildsByName(GUILD_NAME, true);
+        var tjGuildId = -1L;
+
+        if (guildList.isEmpty())
+            throw new ResourceNotFoundException("Guild not found: ", GUILD_NAME);
+
+        tjGuildId = guildList.getFirst().getIdLong();
+
+        if (tjGuildId < 0)
+            throw new ResourceNotFoundException("Guild not found: ", GUILD_NAME);
 
         var guild = jda.getGuildById(tjGuildId);
         if (guild == null)
