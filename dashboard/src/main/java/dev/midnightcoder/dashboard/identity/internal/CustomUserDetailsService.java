@@ -107,7 +107,6 @@ class CustomUserDetailsService implements ICustomUserDetailsService {
             return getRolesForUser(userId).stream()
                 .anyMatch(role -> role.getName().equals(roleName));
         } catch (ResourceNotFoundException e) {
-            log.warn("User has no roles: {}", userId);
             return false;
         }
     }
