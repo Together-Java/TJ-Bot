@@ -6,11 +6,15 @@ import dev.midnightcoder.dashboard.insights.dto.DashboardOverview;
 import dev.midnightcoder.dashboard.insights.dto.DatabaseOverview;
 import dev.midnightcoder.dashboard.insights.dto.TableDetail;
 import dev.midnightcoder.dashboard.insights.dto.TableOverview;
+import dev.midnightcoder.dashboard.insights.dto.TagEntry;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.ObjectMapper;
 
 import java.io.File;
+import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -18,7 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Reads read-only insights directly out of the bot's own SQLite database file, defined by
+ * Reads insights and manages tags directly in the bot's own SQLite database file, defined by
  * {@code tjbot.database.path}. Connections are opened on demand and closed right away, this is not
  * meant to be used for anything performance critical.
  *
@@ -33,8 +37,15 @@ class InsightsService implements IInsightsService {
 
     private final String databasePath;
 
-    InsightsService(@Value("${tjbot.database.path}") String databasePath) {
-        this.databasePath = databasePath;
+    @Autowired
+    InsightsService(@Value("${tjbot.database.path}") String databasePath,
+            @Value("${tjbot.config.path:config.json}") String configPath,
+            ObjectMapper objectMapper) {
+        this.databasePath = BotDatabasePathResolver.resolve(databasePath, configPath, objectMapper);
+    }
+
+    InsightsService(String databasePath) {
+        this.databasePath = Path.of(databasePath).toAbsolutePath().normalize().toString();
     }
 
     @Override
@@ -136,6 +147,64 @@ class InsightsService implements IInsightsService {
         return new TableDetail(tableName, columnNames, rows);
     }
 
+    @Override
+    public TagEntry getTag(String id) {
+        try (var connection = openConnection();
+                var statement =
+                        connection.prepareStatement("SELECT id, content FROM tags WHERE id = ?")) {
+            statement.setString(1, id);
+            try (var resultSet = statement.executeQuery()) {
+                if (!resultSet.next()) {
+                    throw new ResourceNotFoundException("Tag", id);
+                }
+                return new TagEntry(resultSet.getString("id"), resultSet.getString("content"));
+            }
+        } catch (SQLException e) {
+            log.warn("Unable to read tag '{}'", id, e);
+            throw new IllegalStateException("Unable to read tag", e);
+        }
+    }
+
+    @Override
+    public boolean createTag(String id, String content) {
+        try (var connection = openWriteConnection();
+                var statement = connection.prepareStatement(
+                        "INSERT INTO tags (id, content) VALUES (?, ?) ON CONFLICT(id) DO NOTHING")) {
+            statement.setString(1, id);
+            statement.setString(2, content);
+            return statement.executeUpdate() == 1;
+        } catch (SQLException e) {
+            log.warn("Unable to create tag '{}'", id, e);
+            throw new IllegalStateException("Unable to create tag", e);
+        }
+    }
+
+    @Override
+    public boolean updateTag(String existingId, String id, String content) {
+        try (var connection = openWriteConnection();
+                var statement = connection.prepareStatement(
+                        "UPDATE OR IGNORE tags SET id = ?, content = ? WHERE id = ?")) {
+            statement.setString(1, id);
+            statement.setString(2, content);
+            statement.setString(3, existingId);
+            if (statement.executeUpdate() == 0) {
+                try (var lookup = connection.prepareStatement("SELECT 1 FROM tags WHERE id = ?")) {
+                    lookup.setString(1, existingId);
+                    try (var resultSet = lookup.executeQuery()) {
+                        if (resultSet.next()) {
+                            return false;
+                        }
+                    }
+                }
+                throw new ResourceNotFoundException("Tag", existingId);
+            }
+            return true;
+        } catch (SQLException e) {
+            log.warn("Unable to update tag '{}'", existingId, e);
+            throw new IllegalStateException("Unable to update tag", e);
+        }
+    }
+
     private long getDatabaseFileSizeBytes() {
         File file = new File(databasePath);
         return file.isFile() ? file.length() : -1L;
@@ -143,5 +212,9 @@ class InsightsService implements IInsightsService {
 
     private Connection openConnection() throws SQLException {
         return DriverManager.getConnection("jdbc:sqlite:" + databasePath + "?open_mode=1");
+    }
+
+    private Connection openWriteConnection() throws SQLException {
+        return DriverManager.getConnection("jdbc:sqlite:" + databasePath + "?open_mode=2");
     }
 }
