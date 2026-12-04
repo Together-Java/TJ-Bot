@@ -25,6 +25,10 @@ ext {
 
 var sqliteVersion = "3.53.0.0"
 
+configurations.configureEach {
+    exclude group: 'org.apache.logging.log4j', module: 'log4j-to-slf4j'
+}
+
 dependencies {
     implementation project(':application')
     implementation project(':database')
@@ -32,11 +36,14 @@ dependencies {
     implementation project(':formatter')
 
     implementation 'net.dv8tion:JDA:5.6.1'
+
     implementation 'io.jsonwebtoken:jjwt-api:0.13.0'
     implementation 'io.jsonwebtoken:jjwt-impl:0.13.0'
     implementation 'io.jsonwebtoken:jjwt-jackson:0.13.0'
+
     implementation "org.xerial:sqlite-jdbc:${sqliteVersion}"
     implementation 'org.hibernate.orm:hibernate-community-dialects'
+
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     implementation 'org.springframework.boot:spring-boot-starter-security'
