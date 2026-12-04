@@ -8,7 +8,7 @@
                         scripts=~{::scripts}
                     )}">
 <head>
-    <title>Midnight Coder | Database</title>
+    <title>Together Java | Database</title>
     <th:block th:fragment="links">
         <link rel="stylesheet" th:href="@{/css/insights/database.css}">
     </th:block>
@@ -20,18 +20,29 @@
             <h1 th:text="${table.name()}">table_name</h1>
             <p>A quick look at every row currently stored inside this table.</p>
 
+            <div class="database-table-toolbar" th:if="${table.name() == 'tags'}">
+                <p th:if="${saved}" class="database-success">Tag saved successfully.</p>
+                <a class="database-button" th:href="@{/acp/database/tags/new}">Add tag</a>
+            </div>
+
             <table class="database-tables">
                 <thead>
                     <tr>
                         <th th:each="columnName : ${table.columnNames()}" th:text="${columnName}">column</th>
+                        <th th:if="${table.name() == 'tags'}">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr th:each="row : ${table.rows()}">
                         <td th:each="value : ${row}" th:text="${value}">value</td>
+                        <td th:if="${table.name() == 'tags'}">
+                            <a class="database-row-edit"
+                               th:href="@{/acp/database/tags/edit(id=${row[0]})}"
+                               th:attr="aria-label=|Edit tag ${row[0]}|" title="Edit tag">&#9998;</a>
+                        </td>
                     </tr>
                     <tr th:if="${table.rows().isEmpty()}">
-                        <td th:colspan="${table.columnNames().size()}">No rows found.</td>
+                        <td th:colspan="${table.columnNames().size() + (table.name() == 'tags' ? 1 : 0)}">No rows found.</td>
                     </tr>
                 </tbody>
             </table>
