@@ -1,12 +1,16 @@
 package dev.midnightcoder.dashboard.identity.internal;
 
+import dev.midnightcoder.dashboard.common.error.services.ResourceNotFoundException;
 import dev.midnightcoder.dashboard.common.error.services.UnauthorizedOperationException;
 import dev.midnightcoder.dashboard.identity.ICustomUserDetailsService;
 import dev.midnightcoder.dashboard.identity.IUserRoleService;
 import dev.midnightcoder.dashboard.identity.dto.ActivityStatus;
 import dev.midnightcoder.dashboard.identity.dto.LoginRequest;
 import lombok.RequiredArgsConstructor;
+import net.dv8tion.jda.api.JDA;
+import net.dv8tion.jda.api.entities.Role;
 import org.jspecify.annotations.NullMarked;
+import org.springframework.cache.annotation.CachePut;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -31,6 +35,7 @@ class CustomUserDetailsService implements ICustomUserDetailsService {
     private final UserRepository userRepository;
     private final IUserRoleService roleService;
     private final PasswordEncoder passwordEncoder;
+    private final JDA jda;
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
@@ -82,10 +87,35 @@ class CustomUserDetailsService implements ICustomUserDetailsService {
         if (authorities.isEmpty())
             authorities.add(new SimpleGrantedAuthority("ROLE_USER"));
 
+        if (userHasRole(Long.parseLong(user.getDiscordId()), "Admin"))
+            authorities.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
+
+        if (userHasRole(Long.parseLong(user.getDiscordId()), "Moderator"))
+            authorities.add(new SimpleGrantedAuthority("ROLE_MODERATOR"));
+
         return authorities;
     }
 
     private SimpleGrantedAuthority getAuthority(String role) {
         return new SimpleGrantedAuthority(role.startsWith("ROLE_") ? role : "ROLE_" + role);
+    }
+
+    private boolean userHasRole(long userId, String roleName) {
+        return getRolesForUser(userId).stream()
+            .anyMatch(role -> role.getName().equals(roleName));
+    }
+
+    @CachePut(value = "roles", key = "#userId")
+    public List<Role> getRolesForUser(long userId) {
+        var tjGuildId = jda.getGuildsByName("Together Java", true)
+            .getFirst()
+            .getId();
+
+        var guild = jda.getGuildById(tjGuildId);
+        if (guild == null)
+            throw new ResourceNotFoundException("Guild not found: ", tjGuildId);
+
+        var member = guild.retrieveMemberById(userId).complete();
+        return member.getRoles();
     }
 }
