@@ -128,7 +128,7 @@ class IdentityService implements IIdentityService {
         var user = new MidnightUser();
         user.setDiscordId(discordId);
         user.setNickname(nickname);
-        user.setEmail("discord_" + discordId + "@midnightcoder.dev");
+        user.setEmail(discordId);
         user.setPasswordHash(passwordEncoder.encode(UUID.randomUUID().toString()));
         return userRepository.save(user);
     }
