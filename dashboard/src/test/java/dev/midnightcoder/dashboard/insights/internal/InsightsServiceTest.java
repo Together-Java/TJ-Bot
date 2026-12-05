@@ -60,6 +60,22 @@ class InsightsServiceTest {
     }
 
     @Test
+    void reportsTableColumnsRowsAndPageSizeInDatabaseOverview() throws Exception {
+        try (var connection = DriverManager.getConnection("jdbc:sqlite:" + tempDir.resolve("tags.db"));
+                var statement = connection.createStatement()) {
+            statement.execute("INSERT INTO tags (id, content) VALUES ('welcome', 'Hello')");
+        }
+
+        var overview = service.getDatabaseOverview();
+        var table = overview.tables().getFirst();
+
+        assertEquals("tags", table.name());
+        assertEquals(2, table.columnCount());
+        assertEquals(1, table.rowCount());
+        assertTrue(table.sizeBytes() > 0);
+    }
+
+    @Test
     void persistsTagsToDatabaseConfiguredByBot() throws Exception {
         var databasePath = tempDir.resolve("bot-database.db");
         try (var connection = DriverManager.getConnection("jdbc:sqlite:" + databasePath);

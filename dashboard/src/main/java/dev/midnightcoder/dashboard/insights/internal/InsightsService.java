@@ -62,7 +62,8 @@ class InsightsService implements IInsightsService {
             for (var tableName : getTableNames(connection)) {
                 int columnCount = getColumnCount(connection, tableName);
                 long rowCount = countRows(connection, tableName);
-                tables.add(new TableOverview(tableName, columnCount, rowCount));
+                long sizeBytes = getTableSizeBytes(connection, tableName);
+                tables.add(new TableOverview(tableName, columnCount, rowCount, sizeBytes));
             }
         } catch (SQLException e) {
             log.warn("Unable to read insights from the bot's database", e);
@@ -111,6 +112,19 @@ class InsightsService implements IInsightsService {
             }
         }
         return columnCount;
+    }
+
+    private long getTableSizeBytes(Connection connection, String tableName) {
+        try (var statement = connection.prepareStatement(
+                "SELECT COALESCE(SUM(pgsize), 0) FROM dbstat WHERE name = ?")) {
+            statement.setString(1, tableName);
+            try (var resultSet = statement.executeQuery()) {
+                return resultSet.next() ? resultSet.getLong(1) : 0L;
+            }
+        } catch (SQLException e) {
+            log.warn("Unable to read size of table '{}'", tableName, e);
+            return -1L;
+        }
     }
 
     @Override

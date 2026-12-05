@@ -27,9 +27,18 @@ class InsightsController {
     }
 
     @GetMapping
-    @PreAuthorize("isAuthenticated()")
-    public String database(Model model) {
-        model.addAttribute("overview", insightsService.getDatabaseOverview());
+    @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
+    public String database(@RequestParam(defaultValue = "false") boolean saved, Model model) {
+        var overview = insightsService.getDatabaseOverview();
+        var selectedTable = overview.tables().stream()
+                .filter(table -> table.name().equals("tags"))
+                .findFirst()
+                .orElseGet(() -> overview.tables().stream().findFirst().orElse(null));
+        model.addAttribute("overview", overview);
+        model.addAttribute("selectedTable", selectedTable);
+        model.addAttribute("table", selectedTable == null ? null
+                : insightsService.getTableDetail(selectedTable.name()));
+        model.addAttribute("saved", saved);
         return "insights/database";
     }
 
@@ -37,9 +46,15 @@ class InsightsController {
     @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
     public String table(@PathVariable String tableName,
             @RequestParam(defaultValue = "false") boolean saved, Model model) {
+        var overview = insightsService.getDatabaseOverview();
+        model.addAttribute("overview", overview);
+        model.addAttribute("selectedTable", overview.tables().stream()
+                .filter(table -> table.name().equals(tableName))
+                .findFirst()
+                .orElse(null));
         model.addAttribute("table", insightsService.getTableDetail(tableName));
         model.addAttribute("saved", saved);
-        return "insights/table-detail";
+        return "insights/database";
     }
 
     @GetMapping("/tags/new")
