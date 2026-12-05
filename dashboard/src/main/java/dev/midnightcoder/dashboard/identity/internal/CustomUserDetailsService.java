@@ -7,7 +7,6 @@ import dev.midnightcoder.dashboard.identity.IUserRoleService;
 import dev.midnightcoder.dashboard.identity.dto.ActivityStatus;
 import dev.midnightcoder.dashboard.identity.dto.LoginRequest;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.entities.Role;
 import org.jspecify.annotations.NullMarked;
@@ -29,7 +28,6 @@ import java.util.List;
  * @social Discord: Glabay
  * @since 2026-03-23
  */
-@Slf4j
 @Service
 @NullMarked
 @RequiredArgsConstructor
@@ -78,8 +76,15 @@ class CustomUserDetailsService implements ICustomUserDetailsService {
         boolean enabled = user.getStatus() != ActivityStatus.INACTIVE;
         boolean accountNonLocked = user.getStatus() != ActivityStatus.SUSPENDED;
 
-        return new User(user.getEmail(), user.getPasswordHash(), enabled, true, true,
-                accountNonLocked, getAuthorities(user));
+        return new User(
+            user.getEmail(),
+            user.getPasswordHash(),
+            enabled,
+            true,
+            true,
+            accountNonLocked,
+            getAuthorities(user)
+        );
     }
 
     private List<SimpleGrantedAuthority> getAuthorities(MidnightUser user) {
@@ -87,13 +92,13 @@ class CustomUserDetailsService implements ICustomUserDetailsService {
         var authorities = new ArrayList<>(cachedRoles.stream().map(this::getAuthority).toList());
 
         if (authorities.isEmpty())
-            authorities.add(new SimpleGrantedAuthority("ROLE_USER"));
+            authorities.add(getAuthority("ROLE_USER"));
 
         if (userHasRole(Long.parseLong(user.getDiscordId()), "Admin"))
-            authorities.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
+            authorities.add(getAuthority("ROLE_ADMIN"));
 
         if (userHasRole(Long.parseLong(user.getDiscordId()), "Moderator"))
-            authorities.add(new SimpleGrantedAuthority("ROLE_MODERATOR"));
+            authorities.add(getAuthority("ROLE_MODERATOR"));
 
         return authorities;
     }
@@ -115,13 +120,12 @@ class CustomUserDetailsService implements ICustomUserDetailsService {
     public List<Role> getRolesForUser(long userId) throws ResourceNotFoundException {
         final String GUILD_NAME = "Together Java";
         var guildList = jda.getGuildsByName(GUILD_NAME, true);
-        var tjGuildId = -1L;
 
         if (guildList.isEmpty())
             throw new ResourceNotFoundException("Guild not found: ", GUILD_NAME);
 
+        var tjGuildId = -1L;
         tjGuildId = guildList.getFirst().getIdLong();
-
         if (tjGuildId < 0)
             throw new ResourceNotFoundException("Guild not found: ", GUILD_NAME);
 
