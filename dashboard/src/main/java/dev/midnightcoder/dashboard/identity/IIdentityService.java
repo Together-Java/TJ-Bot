@@ -20,8 +20,6 @@ public interface IIdentityService {
 
     Optional<UserResponse> findUserByDiscordId(String discordId);
 
-    UserResponse register(UserRegistrationRequest request);
-
     UserResponse registerWithDiscord(String discordId, String username);
 
     UserResponse login(LoginRequest request);
@@ -34,20 +32,7 @@ public interface IIdentityService {
 
     List<UserResponse> searchUsers(String query);
 
-    List<UserResponse> findAllUsers();
-
     List<MidnightUser> getByNicknameOrEmail(String nickname, String email);
 
-    void deleteUser(String userId);
-
-    void updateUserStatus(String userId, ActivityStatus status);
-
-    void changePassword(String userId, PasswordChangeRequest request);
-
-    long countUsers();
-
-    boolean existsByEmail(String email);
-
-    boolean existsByNickname(String nickname);
 
 }

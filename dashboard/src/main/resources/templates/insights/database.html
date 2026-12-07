@@ -8,16 +8,18 @@
                         scripts=~{::scripts}
                     )}">
 <head>
-    <title>Midnight Coder | Database</title>
+    <title>Together Java | Database</title>
     <th:block th:fragment="links">
         <link rel="stylesheet" th:href="@{/css/insights/database.css}">
     </th:block>
 </head>
 <body>
     <div th:fragment="content">
-        <section class="database-overview">
-            <h1>TJ-Bot Database</h1>
-            <p>A quick heads up on what is currently living inside the bot's database.</p>
+        <section class="database-overview database-insights">
+            <header class="database-heading">
+                <h1>TJ-Bot Database</h1>
+                <p>A quick heads up on what is currently living inside the bot's database.</p>
+            </header>
 
             <div class="database-stats">
                 <div class="stat-card">
@@ -33,31 +35,73 @@
                           th:text="${overview.databaseFileSizeBytes() >= 0 ? #numbers.formatDecimal(overview.databaseFileSizeBytes() / 1024.0, 1, 2) + ' KB' : 'unknown'}">0 KB</span>
                     <span class="stat-label">File Size</span>
                 </div>
+                <div class="stat-card" th:if="${selectedTable != null}">
+                    <span class="stat-value"
+                          th:text="${selectedTable.sizeBytes() >= 0 ? #numbers.formatDecimal(selectedTable.sizeBytes() / 1024.0, 1, 2) + ' KB' : 'unknown'}">0 KB</span>
+                    <span class="stat-label" th:text="|${selectedTable.name()} Size|">Selected table size</span>
+                </div>
             </div>
 
             <p class="database-path">
                 Database file: <code th:text="${overview.databaseFilePath()}">database.db</code>
             </p>
 
-            <table class="database-tables">
-                <thead>
-                    <tr>
-                        <th>Table</th>
-                        <th>Columns</th>
-                        <th>Rows</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:each="table : ${overview.tables()}">
-                        <td th:text="${table.name()}">table_name</td>
-                        <td th:text="${table.columnCount()}">0</td>
-                        <td th:text="${table.rowCount()}">0</td>
-                    </tr>
-                    <tr th:if="${overview.tables().isEmpty()}">
-                        <td colspan="3">No tables found.</td>
-                    </tr>
-                </tbody>
-            </table>
+            <div class="database-workspace">
+                <aside class="database-sidebar" aria-label="Database tables">
+                    <h2>Tables</h2>
+                    <nav class="database-table-list">
+                        <a class="database-table-link" th:each="tableOverview : ${overview.tables()}"
+                           th:href="@{/acp/database/{name}(name=${tableOverview.name()})}"
+                           th:classappend="${selectedTable != null and selectedTable.name() == tableOverview.name()} ? ' is-active' : ''"
+                           th:attr="aria-current=${selectedTable != null and selectedTable.name() == tableOverview.name()} ? 'page' : null">
+                            <span class="database-table-name" th:text="${tableOverview.name()}">table_name</span>
+                            <span class="database-table-stats">
+                                <span><strong th:text="${tableOverview.columnCount()}">0</strong> columns</span>
+                                <span><strong th:text="${tableOverview.rowCount()}">0</strong> rows</span>
+                            </span>
+                        </a>
+                        <p th:if="${overview.tables().isEmpty()}">No tables found.</p>
+                    </nav>
+                </aside>
+
+                <section class="database-content" th:if="${table != null}">
+                    <div class="database-content-heading">
+                        <div>
+                            <h2 th:text="${table.name()}">table_name</h2>
+                            <p>A quick look at every row currently stored inside this table.</p>
+                        </div>
+                        <div class="database-table-toolbar" th:if="${table.name() == 'tags'}">
+                            <p th:if="${saved}" class="database-success">Tag saved successfully.</p>
+                            <a class="database-button" th:href="@{/acp/database/tags/new}">Add tag</a>
+                        </div>
+                    </div>
+
+                    <div class="database-table-scroll">
+                        <table class="database-tables">
+                            <thead>
+                                <tr>
+                                    <th th:each="columnName : ${table.columnNames()}" th:text="${columnName}">column</th>
+                                    <th th:if="${table.name() == 'tags'}">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="row : ${table.rows()}">
+                                    <td th:each="value : ${row}"
+                                        th:text="${value != null and #strings.length(value) > 100 ? #strings.substring(value, 0, 100) + '...' : value}">value</td>
+                                    <td th:if="${table.name() == 'tags'}">
+                                        <a class="database-row-edit"
+                                           th:href="@{/acp/database/tags/edit(id=${row[0]})}"
+                                           th:attr="aria-label=|Edit tag ${row[0]}|" title="Edit tag">&#9998;</a>
+                                    </td>
+                                </tr>
+                                <tr th:if="${table.rows().isEmpty()}">
+                                    <td th:colspan="${table.columnNames().size() + (table.name() == 'tags' ? 1 : 0)}">No rows found.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
         </section>
     </div>
 

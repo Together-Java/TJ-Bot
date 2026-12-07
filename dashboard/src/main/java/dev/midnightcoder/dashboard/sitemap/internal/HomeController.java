@@ -1,6 +1,7 @@
 package dev.midnightcoder.dashboard.sitemap.internal;
 
 import dev.midnightcoder.dashboard.identity.IIdentityService;
+import dev.midnightcoder.dashboard.insights.IInsightsService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -19,9 +20,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @RequestMapping("/acp")
 public class HomeController {
     private final IIdentityService identityService;
+    private final IInsightsService insightsService;
 
-    public HomeController(IIdentityService identityService) {
+    public HomeController(IIdentityService identityService, IInsightsService insightsService) {
         this.identityService = identityService;
+        this.insightsService = insightsService;
     }
 
     @GetMapping
@@ -33,6 +36,7 @@ public class HomeController {
             model.addAttribute("username", user.getFirst().getDiscordId());
 
         }
+        model.addAttribute("overview", insightsService.getDashboardOverview());
         return "home/index";
     }
 }

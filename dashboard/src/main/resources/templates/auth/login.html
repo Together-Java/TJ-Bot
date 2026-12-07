@@ -6,7 +6,7 @@
     scripts=~{::scripts}
 )}">
 <head>
-    <title>Midnight Coder | Login</title>
+    <title>Together Java | Login</title>
     <th:block th:fragment="links">
         <link rel="stylesheet" th:href="@{/css/auth/login.css}">
     </th:block>
@@ -15,9 +15,9 @@
     <div th:fragment="content">
         <div class="login-container">
             <div class="login-logo">
-                <img th:src="@{/img/TMC.png}" alt="TMC Logo">
+                <img th:src="@{/img/logo.png}" alt="TMC Logo">
             </div>
-            <h2>Login to <span>Midnight</span></h2>
+            <h2>Login to <span>Together Community</span></h2>
             <div th:if="${param.error}" class="error-message">
                 Could not sign in with Discord. Please try again.
             </div>

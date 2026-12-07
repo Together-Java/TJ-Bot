@@ -5,10 +5,10 @@
         <nav class="nav-container">
             <div class="logo">
                 <a th:href="@{/}">
-                    <img th:src="@{/img/TMC.png}"
-                         alt="The Midnight Coder logo image with Pokey the penguin working on his laptop"
+                    <img th:src="@{/img/logo.png}"
+                         alt="Together Java logo"
                          class="logo-img logo-hide">
-                    <span class="logo-text"><span>The Midnight </span><span>Coder</span></span>
+                    <span class="logo-text"><span>Together </span><span>Java</span></span>
                 </a>
             </div>
 
@@ -21,16 +21,14 @@
                     <div th:if="${#authorization.expression('isAuthenticated()')}" class="auth-user-container">
                         <div class="user-dropdown">
                             <button class="dropdown-btn">
-                                <span class="user-nickname" th:text="${username}">Nickname</span>
+                                <span class="user-nickname" th:text="${#authorization.getAuthentication().getName()}">Nickname</span>
                                 <i class="fas fa-chevron-down"></i>
                             </button>
                             <div class="dropdown-content">
-                                <a th:if="${#authorization.expression('hasRole(''ROLE_ADMIN'')')}"
-                                   th:href="@{/admin/dashboard}">
-                                    <i class="fas fa-database"></i> Admin Panel</a>
-                                <a th:href="@{/acp/database}">
-                                    <i class="fas fa-database"></i> TJ-Bot Database</a>
-
+                                <a th:if="${#authorization.expression('hasAnyRole(''ROLE_MODERATOR'', ''ROLE_ADMIN'')')}"
+                                   th:href="@{/acp/database}">
+                                    <i class="fas fa-database"></i> Admin Dashboard
+                                </a>
                                 <div class="dropdown-divider"></div>
                                 <form th:action="@{/logout}" method="post">
                                     <button type="submit" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</button>

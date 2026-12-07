@@ -48,7 +48,7 @@ public class AuthController {
     public String login(Authentication authentication) {
         if (authentication != null && authentication.isAuthenticated()
                 && !(authentication instanceof AnonymousAuthenticationToken))
-            return "redirect:/";
+            return "redirect:/acp";
         return "auth/login";
     }
 
@@ -98,7 +98,7 @@ public class AuthController {
         }
         if (isFormLike(request))
             return ResponseEntity.status(HttpStatus.SEE_OTHER)
-                .header(LOCATION_HEADER, "/?loginSuccess=true")
+                .header(LOCATION_HEADER, "/acp?loginSuccess=true")
                 .build();
 
         return ResponseEntity.noContent().build();

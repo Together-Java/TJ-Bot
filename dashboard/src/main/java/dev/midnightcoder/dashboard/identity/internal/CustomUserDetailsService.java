@@ -1,12 +1,16 @@
 package dev.midnightcoder.dashboard.identity.internal;
 
+import dev.midnightcoder.dashboard.common.error.services.ResourceNotFoundException;
 import dev.midnightcoder.dashboard.common.error.services.UnauthorizedOperationException;
 import dev.midnightcoder.dashboard.identity.ICustomUserDetailsService;
 import dev.midnightcoder.dashboard.identity.IUserRoleService;
 import dev.midnightcoder.dashboard.identity.dto.ActivityStatus;
 import dev.midnightcoder.dashboard.identity.dto.LoginRequest;
 import lombok.RequiredArgsConstructor;
+import net.dv8tion.jda.api.JDA;
+import net.dv8tion.jda.api.entities.Role;
 import org.jspecify.annotations.NullMarked;
+import org.springframework.cache.annotation.CachePut;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -31,6 +35,7 @@ class CustomUserDetailsService implements ICustomUserDetailsService {
     private final UserRepository userRepository;
     private final IUserRoleService roleService;
     private final PasswordEncoder passwordEncoder;
+    private final JDA jda;
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
@@ -71,8 +76,15 @@ class CustomUserDetailsService implements ICustomUserDetailsService {
         boolean enabled = user.getStatus() != ActivityStatus.INACTIVE;
         boolean accountNonLocked = user.getStatus() != ActivityStatus.SUSPENDED;
 
-        return new User(user.getEmail(), user.getPasswordHash(), enabled, true, true,
-                accountNonLocked, getAuthorities(user));
+        return new User(
+            user.getEmail(),
+            user.getPasswordHash(),
+            enabled,
+            true,
+            true,
+            accountNonLocked,
+            getAuthorities(user)
+        );
     }
 
     private List<SimpleGrantedAuthority> getAuthorities(MidnightUser user) {
@@ -80,12 +92,48 @@ class CustomUserDetailsService implements ICustomUserDetailsService {
         var authorities = new ArrayList<>(cachedRoles.stream().map(this::getAuthority).toList());
 
         if (authorities.isEmpty())
-            authorities.add(new SimpleGrantedAuthority("ROLE_USER"));
+            authorities.add(getAuthority("ROLE_USER"));
+
+        if (userHasRole(Long.parseLong(user.getDiscordId()), "Admin"))
+            authorities.add(getAuthority("ROLE_ADMIN"));
+
+        if (userHasRole(Long.parseLong(user.getDiscordId()), "Moderator"))
+            authorities.add(getAuthority("ROLE_MODERATOR"));
 
         return authorities;
     }
 
     private SimpleGrantedAuthority getAuthority(String role) {
         return new SimpleGrantedAuthority(role.startsWith("ROLE_") ? role : "ROLE_" + role);
+    }
+
+    private boolean userHasRole(long userId, String roleName) {
+        try {
+            return getRolesForUser(userId).stream()
+                .anyMatch(role -> role.getName().equals(roleName));
+        } catch (ResourceNotFoundException e) {
+            return false;
+        }
+    }
+
+    @CachePut(value = "roles", key = "#userId")
+    public List<Role> getRolesForUser(long userId) throws ResourceNotFoundException {
+        final String GUILD_NAME = "Together Java";
+        var guildList = jda.getGuildsByName(GUILD_NAME, true);
+
+        if (guildList.isEmpty())
+            throw new ResourceNotFoundException("Guild not found: ", GUILD_NAME);
+
+        var tjGuildId = -1L;
+        tjGuildId = guildList.getFirst().getIdLong();
+        if (tjGuildId < 0)
+            throw new ResourceNotFoundException("Guild not found: ", GUILD_NAME);
+
+        var guild = jda.getGuildById(tjGuildId);
+        if (guild == null)
+            throw new ResourceNotFoundException("Guild not found: ", tjGuildId);
+
+        var member = guild.retrieveMemberById(userId).complete();
+        return member.getRoles();
     }
 }

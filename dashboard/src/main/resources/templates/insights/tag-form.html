@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: html(
+                        title=~{::title},
+                        links=~{::links},
+                        content=~{::content},
+                        scripts=~{::scripts}
+                    )}">
+<head>
+    <title th:text="${editing} ? 'Together Java | Edit Tag' : 'Together Java | Add Tag'">Together Java | Tag</title>
+    <th:block th:fragment="links">
+        <link rel="stylesheet" th:href="@{/css/insights/database.css}">
+    </th:block>
+</head>
+<body>
+    <div th:fragment="content">
+        <section class="database-overview">
+            <a class="database-back" th:href="@{/acp/database/tags}">&larr; Back to tags</a>
+            <h1 th:text="${editing} ? 'Edit tag' : 'Add tag'">Tag</h1>
+            <p th:if="${error}" class="database-error" th:text="${error}">There was a problem saving the tag.</p>
+
+            <form class="database-form" method="post"
+                  th:action="${editing} ? @{/acp/database/tags/edit(id=${originalId})} : @{/acp/database/tags/new}">
+                <label for="tag-id">Tag ID</label>
+                <input id="tag-id" th:name="${editing} ? 'updatedId' : 'id'" type="text"
+                       th:value="${tag.id()}" required>
+
+                <label for="tag-content">Content</label>
+                <textarea id="tag-content" name="content" rows="12" required
+                          th:text="${tag.content()}"></textarea>
+
+                <section class="tag-preview" aria-labelledby="tag-preview-title">
+                    <h2 id="tag-preview-title">Live Discord preview</h2>
+                    <div class="discord-preview">
+                        <div class="discord-preview-avatar" aria-hidden="true">TJ</div>
+                        <div class="discord-preview-message">
+                            <div class="discord-preview-header">
+                                <span class="discord-preview-name">TJ-Bot</span>
+                                <span class="discord-preview-badge">BOT</span>
+                                <time>Today at <span data-preview-time></span></time>
+                            </div>
+                            <div class="discord-embed">
+                                <div id="tag-preview-content" class="discord-embed-description"></div>
+                                <div class="discord-embed-footer">
+                                    <span id="tag-preview-footer">Discord user • used /tag tag-id</span>
+                                    <time data-preview-time></time>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="tag-preview-note">Markdown is rendered as it will appear in the tag embed.</p>
+                </section>
+
+                <button class="database-button" type="submit" th:text="${editing} ? 'Save changes' : 'Add tag'">Save</button>
+            </form>
+        </section>
+    </div>
+
+    <th:block th:fragment="scripts">
+        <script th:src="@{/js/tag-preview.js}"></script>
+    </th:block>
+</body>
+</html>
