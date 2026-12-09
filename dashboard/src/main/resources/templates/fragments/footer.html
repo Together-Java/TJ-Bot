@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+</head>
+<body>
+    <footer th:fragment="footer" class="site-footer">
+        <div class="footer-content">
+            <div class="footer-logo">
+                <img th:src="@{/img/logo.png}" alt="Logo">
+                <span>Together Java</span>
+            </div>
+            <p>&copy; 2026 Together Java. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>

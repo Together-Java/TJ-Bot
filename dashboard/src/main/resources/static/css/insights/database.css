@@ -1,0 +1,472 @@
+.database-overview {
+    max-width: 960px;
+    margin: 4rem auto;
+    padding: 0 1.5rem;
+}
+
+.database-insights {
+    max-width: 1440px;
+    margin: 2rem auto;
+    box-sizing: border-box;
+}
+
+.database-overview h1 {
+    margin-bottom: 0.5rem;
+}
+
+.database-heading p {
+    margin-top: 0;
+    opacity: 0.8;
+}
+
+.database-stats {
+    display: flex;
+    gap: 1.5rem;
+    margin: 2rem 0;
+    flex-wrap: wrap;
+}
+
+.stat-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1rem 1.5rem;
+    border-radius: 0.75rem;
+    background: rgba(255, 255, 255, 0.05);
+    min-width: 140px;
+}
+
+.stat-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+}
+
+.stat-label {
+    opacity: 0.7;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.database-path {
+    margin-bottom: 1.5rem;
+    opacity: 0.8;
+}
+
+.database-tables {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.database-tables th,
+.database-tables td {
+    text-align: left;
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.database-table-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin: 1.5rem 0;
+}
+
+.database-button {
+    display: inline-block;
+    border: 0;
+    border-radius: 0.4rem;
+    padding: 0.65rem 1rem;
+    background: rgba(157, 80, 187, 0.85);
+    color: var(--text-color);
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.database-button:hover {
+    background: rgba(157, 80, 187, 1);
+}
+
+.database-row-edit {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    color: var(--text-color);
+    font-size: 1.2rem;
+    text-decoration: none;
+}
+
+.database-form {
+    display: grid;
+    gap: 0.75rem;
+    max-width: 720px;
+}
+
+.database-form input,
+.database-form textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 0.4rem;
+    padding: 0.7rem;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-color);
+    font: inherit;
+}
+
+.database-form input[readonly] {
+    opacity: 0.7;
+}
+
+.database-form button {
+    justify-self: start;
+}
+
+.tag-preview {
+    margin: 0.75rem 0 1rem;
+}
+
+.tag-preview h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.1rem;
+}
+
+.discord-preview {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    background: #313338;
+    color: #dbdee1;
+    font-family: var(--font-sans), sans-serif;
+}
+
+.discord-preview-avatar {
+    display: grid;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #a855f7, #5865f2);
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.discord-preview-message {
+    min-width: 0;
+    flex: 1;
+}
+
+.discord-preview-header {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 1.25rem;
+    margin-bottom: 0.35rem;
+    font-size: 0.9rem;
+}
+
+.discord-preview-name {
+    color: #f2f3f5;
+    font-weight: 600;
+}
+
+.discord-preview-badge {
+    padding: 0.05rem 0.2rem;
+    border-radius: 0.2rem;
+    background: #5865f2;
+    color: #fff;
+    font-size: 0.6rem;
+    font-weight: 700;
+}
+
+.discord-preview-header time,
+.discord-embed-footer time {
+    color: #949ba4;
+    font-size: 0.7rem;
+}
+
+.discord-embed {
+    border-left: 4px solid #fa8072;
+    border-radius: 0.25rem;
+    background: #2b2d31;
+    padding: 0.75rem 1rem;
+    overflow-wrap: anywhere;
+}
+
+.discord-embed-description {
+    color: #dbdee1;
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+.discord-embed-description p {
+    margin: 0 0 0.6rem;
+}
+
+.discord-embed-description p:last-child,
+.discord-embed-description ul:last-child,
+.discord-embed-description ol:last-child,
+.discord-embed-description blockquote:last-child,
+.discord-embed-description pre:last-child {
+    margin-bottom: 0;
+}
+
+.discord-embed-description h1,
+.discord-embed-description h2,
+.discord-embed-description h3 {
+    margin: 0 0 0.5rem;
+    color: #f2f3f5;
+    line-height: 1.25;
+}
+
+.discord-embed-description h1 {
+    font-size: 1.4rem;
+}
+
+.discord-embed-description h2 {
+    font-size: 1.2rem;
+}
+
+.discord-embed-description h3 {
+    font-size: 1rem;
+}
+
+.discord-embed-description a {
+    color: #00a8fc;
+    text-decoration: none;
+}
+
+.discord-embed-description a:hover {
+    text-decoration: underline;
+}
+
+.discord-embed-description code {
+    border-radius: 0.2rem;
+    background: #1e1f22;
+    padding: 0.1rem 0.25rem;
+    font-family: var(--font-mono), monospace;
+    font-size: 0.85em;
+}
+
+.discord-embed-description pre {
+    margin: 0 0 0.6rem;
+    border-radius: 0.25rem;
+    background: #1e1f22;
+    padding: 0.6rem;
+    overflow-x: auto;
+}
+
+.discord-embed-description pre code {
+    padding: 0;
+    white-space: pre;
+}
+
+.discord-embed-description blockquote {
+    margin: 0 0 0.6rem;
+    border-left: 4px solid #4e5058;
+    padding-left: 0.6rem;
+}
+
+.discord-embed-description ul,
+.discord-embed-description ol {
+    margin: 0 0 0.6rem;
+    padding-left: 1.5rem;
+}
+
+.discord-embed-description .discord-spoiler {
+    border-radius: 0.15rem;
+    background: #202225;
+    color: transparent;
+    cursor: pointer;
+    transition: color 0.15s ease;
+}
+
+.discord-embed-description .discord-spoiler:hover,
+.discord-embed-description .discord-spoiler.is-revealed {
+    color: #dbdee1;
+}
+
+.discord-embed-footer {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.65rem;
+    color: #949ba4;
+    font-size: 0.75rem;
+}
+
+.tag-preview-note {
+    margin: 0.5rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.discord-embed-description.is-empty {
+    color: #949ba4;
+    font-style: italic;
+}
+
+@media (max-width: 480px) {
+    .discord-preview {
+        gap: 0.65rem;
+        padding: 0.75rem;
+    }
+
+    .discord-embed {
+        padding: 0.65rem 0.75rem;
+    }
+}
+
+.database-error {
+    color: #ff8e8e;
+}
+
+.database-success {
+    margin: 0 auto 0 0;
+    color: #8ee6a5;
+}
+
+.database-workspace {
+    display: grid;
+    grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+    align-items: start;
+    gap: 1.5rem;
+}
+
+.database-sidebar,
+.database-content {
+    border-radius: 0.75rem;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.database-sidebar {
+    position: sticky;
+    top: 1rem;
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+    padding: 1rem;
+}
+
+.database-sidebar h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.05rem;
+}
+
+.database-table-list {
+    display: grid;
+    gap: 0.4rem;
+}
+
+.database-table-link {
+    display: grid;
+    gap: 0.35rem;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    color: var(--text-color);
+    text-decoration: none;
+    transition: background 0.15s ease, border-color 0.15s ease;
+    border: 1px solid transparent;
+}
+
+.database-table-link:hover,
+.database-table-link.is-active {
+    background: rgba(157, 80, 187, 0.18);
+    border-color: rgba(168, 85, 247, 0.3);
+}
+
+.database-table-name {
+    word-break: break-word;
+    font-weight: 600;
+}
+
+.database-table-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    opacity: 0.8;
+    font-size: 0.8rem;
+}
+
+.database-content {
+    min-width: 0;
+    padding: 1.25rem;
+}
+
+.database-content-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.database-content-heading h2 {
+    margin: 0 0 0.4rem;
+    overflow-wrap: anywhere;
+}
+
+.database-content-heading p {
+    margin: 0;
+    opacity: 0.75;
+}
+
+.database-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.database-table-toolbar {
+    flex-wrap: wrap;
+}
+
+.database-tables {
+    min-width: 100%;
+    width: max-content;
+}
+
+@media (max-width: 800px) {
+    .database-workspace {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .database-sidebar {
+        position: static;
+        max-height: 18rem;
+    }
+
+    .database-table-list {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .database-insights {
+        padding: 0 1rem;
+    }
+
+    .database-content {
+        padding: 1rem;
+    }
+
+    .database-content-heading {
+        flex-direction: column;
+    }
+}
+
+.database-back {
+    display: inline-block;
+    margin-bottom: 1rem;
+    color: var(--text-color);
+    opacity: 0.8;
+    text-decoration: none;
+}
+
+.database-back:hover {
+    opacity: 1;
+}
