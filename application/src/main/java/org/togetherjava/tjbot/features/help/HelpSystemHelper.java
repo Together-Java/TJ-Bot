@@ -60,7 +60,7 @@ import static org.togetherjava.tjbot.features.utils.MessageUtils.mentionGuildSla
 public final class HelpSystemHelper {
     private static final Logger logger = LoggerFactory.getLogger(HelpSystemHelper.class);
     private static final ChatGptModel CHAT_GPT_MODEL = ChatGptModel.FAST;
-    private static final String BROKEN_LINK_REPLACEMENT = "(broken link removed)";
+    private static final String BROKEN_LINK_NOTE = "(link broken)";
 
     private final Predicate<String> isTagManageRole;
     private final Predicate<String> isHelpForumName;
@@ -93,7 +93,7 @@ public final class HelpSystemHelper {
      */
     public HelpSystemHelper(Config config, Database database, ChatGptService chatGptService) {
         this(config, database, chatGptService,
-                answer -> LinkDetection.replaceBrokenLinks(answer, BROKEN_LINK_REPLACEMENT));
+                answer -> LinkDetection.markBrokenLinks(answer, BROKEN_LINK_NOTE));
     }
 
     HelpSystemHelper(Config config, Database database, ChatGptService chatGptService,
@@ -125,8 +125,6 @@ public final class HelpSystemHelper {
         threadActivityTagNames = Arrays.stream(ThreadActivity.values())
             .map(ThreadActivity::getTagName)
             .collect(Collectors.toSet());
-
-
     }
 
     /**
@@ -202,9 +200,10 @@ public final class HelpSystemHelper {
         String responseByGptFooter = "- AI generated response using %s model".formatted(model);
         String sanitizedAnswer = sanitizeBrokenLinks(answer);
 
-        int embedTitleLimit = MessageEmbed.TITLE_MAX_LENGTH;
         String capitalizedTitle = Character.toUpperCase(title.charAt(0)) + title.substring(1);
 
+        // Clamp the title because Discord rejects title over a hard length limit
+        int embedTitleLimit = MessageEmbed.TITLE_MAX_LENGTH;
         String titleForEmbed = capitalizedTitle.length() > embedTitleLimit
                 ? capitalizedTitle.substring(0, embedTitleLimit)
                 : capitalizedTitle;

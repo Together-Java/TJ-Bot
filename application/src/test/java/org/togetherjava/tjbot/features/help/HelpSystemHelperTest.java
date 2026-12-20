@@ -28,7 +28,7 @@ final class HelpSystemHelperTest {
             """;
     private static final String SANITIZED_ANSWER = """
             Useful links:
-            - (broken link removed)
+            - https://broken.example (link broken)
             - https://working.example
             """;
     private HelpSystemHelper helper;
@@ -46,8 +46,9 @@ final class HelpSystemHelperTest {
 
         Database database = Database.createMemoryDatabase(HelpThreads.HELP_THREADS);
         ChatGptService chatGptService = mock(ChatGptService.class);
-        helper = new HelpSystemHelper(config, database, chatGptService, answer -> CompletableFuture
-            .completedFuture(answer.replace("https://broken.example", "(broken link removed)")));
+        helper = new HelpSystemHelper(config, database, chatGptService,
+                answer -> CompletableFuture.completedFuture(answer.replace("https://broken.example",
+                        "https://broken.example (link broken)")));
 
         selfUser = mock(SelfUser.class);
         when(selfUser.getName()).thenReturn("TJ-Bot");
@@ -55,8 +56,8 @@ final class HelpSystemHelperTest {
     }
 
     @Test
-    @DisplayName("Replaces broken links before building AI response embed")
-    void replacesBrokenLinksInGeneratedEmbed() {
+    @DisplayName("Marks broken links before building AI response embed")
+    void marksBrokenLinksInGeneratedEmbed() {
         MessageEmbed embed = helper.generateGptResponseEmbed(ORIGINAL_ANSWER, selfUser,
                 "example question", ChatGptModel.FAST);
 
@@ -64,8 +65,8 @@ final class HelpSystemHelperTest {
     }
 
     @Test
-    @DisplayName("Keeps original answer if broken-link replacement fails")
-    void keepsOriginalAnswerWhenReplacementFails() {
+    @DisplayName("Keeps original answer if broken-link marking step fails")
+    void keepsOriginalAnswerWhenMarkingStepFails() {
         Config config = mock(Config.class);
         HelpSystemConfig helpSystemConfig = mock(HelpSystemConfig.class);
         when(config.getHelpSystem()).thenReturn(helpSystemConfig);
