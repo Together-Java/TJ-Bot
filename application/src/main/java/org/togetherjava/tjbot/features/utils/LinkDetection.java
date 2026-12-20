@@ -22,7 +22,7 @@ import java.util.concurrent.CompletableFuture;
  * <ul>
  * <li>Extract HTTP(S) links from text</li>
  * <li>Check whether a link is reachable via HTTP</li>
- * <li>Replace broken links asynchronously</li>
+ * <li>Mark broken links asynchronously</li>
  * </ul>
  *
  * <p>
@@ -169,12 +169,11 @@ public class LinkDetection {
     }
 
     /**
-     * Replaces all broken links in the given text.
+     * Marks all broken links in the given text.
      *
      * <p>
      * Each detected link is checked asynchronously using {@link #isLinkBroken(String)}. Only links
-     * confirmed as broken are replaced. Duplicate URLs are checked only once and all occurrences
-     * are replaced if found to be broken.
+     * confirmed as broken are marked by appending {@code note} to them.
      *
      * <p>
      * This method does not block - all link checks are performed asynchronously and combined into a
@@ -184,10 +183,10 @@ public class LinkDetection {
      * Example:
      *
      * <pre>{@code
-     * replaceBrokenLinks("""
+     * markBrokenLinks("""
      *           Test
-     *           http://deadlink/1
-     *           http://workinglink/1
+     *           http://deadlink.example/1
+     *           http://workinglink.example/1
      *         """, "(broken link)")
      * }</pre>
      *
@@ -196,16 +195,16 @@ public class LinkDetection {
      *
      * <pre>{@code
      * Test
-     * (broken link)
-     * http://workinglink/1
+     * http://deadlink.example/1 (broken link)
+     * http://workinglink.example/1
      * }</pre>
      *
      * @param text the input text containing URLs
-     * @param replacement the string used to replace broken links
+     * @param note the text appended after each broken link
      * @return a {@code CompletableFuture} that completes with the modified text, or the original
      *         text if no broken links were found
      */
-    public static CompletableFuture<String> replaceBrokenLinks(String text, String replacement) {
+    public static CompletableFuture<String> markBrokenLinks(String text, String note) {
         List<String> links = extractLinks(text, DEFAULT_FILTERS);
 
         if (links.isEmpty()) {
@@ -224,16 +223,52 @@ public class LinkDetection {
                 .map(CompletableFuture::join)
                 .filter(Objects::nonNull)
                 .toList())
-            .thenApply(brokenLinks -> replaceLinks(brokenLinks, text, replacement));
+            .thenApply(brokenLinks -> markLinks(brokenLinks, text, note));
     }
 
-    private static String replaceLinks(List<String> linksToReplace, String text,
-            String replacement) {
-        String result = text;
-        for (String link : linksToReplace) {
-            result = result.replace(link, replacement);
+    static String markLinks(List<String> linksToMark, String text, String note) {
+        var result = new StringBuilder();
+        var current = 0;
+
+        while (true) {
+            var bestStart = -1;
+            String bestLink = null;
+
+            for (var deadLink : linksToMark) {
+                var matchedIndex = text.indexOf(deadLink, current);
+                if (matchedIndex == -1) {
+                    continue;
+                }
+
+                var isBetter = bestStart == -1 || matchedIndex < bestStart
+                        || (matchedIndex == bestStart && deadLink.length() > bestLink.length());
+
+                if (isBetter) {
+                    bestStart = matchedIndex;
+                    bestLink = deadLink;
+                }
+            }
+
+            if (bestStart == -1) {
+                break;
+            }
+
+            var end = bestStart + bestLink.length();
+            var linkEnd = isInsideMarkdownLink(text, bestStart, end) ? end + 1 : end;
+            result.append(text, current, linkEnd).append(" ").append(note);
+            current = linkEnd;
         }
-        return result;
+        result.append(text, current, text.length());
+        return result.toString();
+    }
+
+    private static boolean isInsideMarkdownLink(String text, int start, int end) {
+        var textLength = text.length();
+        if (start < 2 || end >= textLength) {
+            return false;
+        }
+        return text.charAt(start - 2) == ']' && text.charAt(start - 1) == '('
+                && text.charAt(end) == ')';
     }
 
     /**
