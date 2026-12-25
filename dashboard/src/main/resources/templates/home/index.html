@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
+      th:replace="~{layout/main :: html(
+                        title=~{::title},
+                        links=~{::links},
+                        content=~{::content},
+                        scripts=~{::scripts}
+                    )}">
+<head>
+    <title>Together Java | Home</title>
+    <th:block th:fragment="links">
+        <link rel="stylesheet" th:href="@{/css/home/home.css}">
+        <link rel="stylesheet" th:href="@{/css/insights/database.css}">
+    </th:block>
+</head>
+<body>
+    <div th:fragment="content">
+        <!-- Welcome Popup -->
+        <div th:if="${param.loginSuccess}" id="welcomePopup" class="welcome-popup">
+            <div class="popup-content">
+                <div class="popup-icon">🧊</div>
+                <h2>Welcome back to the Igloo!</h2>
+                <p>It's good to see you again, <span th:text="${username}">Coder</span>.</p>
+                <button onclick="closePopup()" class="btn btn-primary">Let's Build!</button>
+            </div>
+        </div>
+
+        <section class="hero">
+
+        </section>
+
+        <section class="database-overview">
+            <h1>Heads Up</h1>
+            <p>A quick look at what's going on with the TJ-Bot community right now.</p>
+
+            <div class="database-stats">
+                <div class="stat-card">
+                    <span class="stat-value" th:text="${overview.totalTags()}">0</span>
+                    <span class="stat-label">Total Tags</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" th:text="${overview.questionsAsked()}">0</span>
+                    <span class="stat-label">Questions Asked</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" th:text="${overview.bookmarks()}">0</span>
+                    <span class="stat-label">Bookmarks</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" th:text="${overview.metricEvents()}">0</span>
+                    <span class="stat-label">Metric Events</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" th:text="${overview.pendingReminders()}">0</span>
+                    <span class="stat-label">Pending Reminders</span>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <th:block th:fragment="scripts">
+    </th:block>
+</body>
+</html>
