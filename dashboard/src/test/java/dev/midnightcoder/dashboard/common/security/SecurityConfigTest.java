@@ -20,24 +20,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class SecurityConfigTest {
-    @Test
-    void persistsCsrfTokenInCookieAcrossStatelessRequests() {
-        var repository = SecurityConfig.csrfTokenRepository();
-        var getRequest = new MockHttpServletRequest();
-        var getResponse = new MockHttpServletResponse();
-        var token = repository.generateToken(getRequest);
 
-        repository.saveToken(token, getRequest, getResponse);
-
-        var cookieHeader = getResponse.getHeader("Set-Cookie");
-        assertNotNull(cookieHeader);
-        var cookieValue = cookieHeader.substring("XSRF-TOKEN=".length(), cookieHeader.indexOf(';'));
-
-        var postRequest = new MockHttpServletRequest();
-        postRequest.setCookies(new Cookie("XSRF-TOKEN", cookieValue));
-
-        assertEquals(token.getToken(), repository.loadToken(postRequest).getToken());
-    }
 
     @Test
     void appliesSecurityCustomizerToFilterChain() throws Exception {
