@@ -5,13 +5,17 @@
 }
 
 .database-insights {
-    max-width: 1440px;
+    max-width: none;
     margin: 2rem auto;
     box-sizing: border-box;
 }
 
 .database-overview h1 {
     margin-bottom: 0.5rem;
+}
+
+.database-heading {
+    text-align: center;
 }
 
 .database-heading p {
@@ -21,6 +25,7 @@
 
 .database-stats {
     display: flex;
+    justify-content: center;
     gap: 1.5rem;
     margin: 2rem 0;
     flex-wrap: wrap;
@@ -51,6 +56,8 @@
 .database-path {
     margin-bottom: 1.5rem;
     opacity: 0.8;
+    text-align: center;
+    overflow-wrap: anywhere;
 }
 
 .database-tables {
@@ -347,8 +354,8 @@
 
 .database-sidebar {
     position: sticky;
-    top: 1rem;
-    max-height: calc(100vh - 2rem);
+    top: 5rem;
+    max-height: calc(100vh - 6rem);
     overflow-y: auto;
     padding: 1rem;
 }
